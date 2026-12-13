@@ -1,0 +1,14 @@
+{
+  "what": "A small search engine that ranks results, forgives typos and shows why each result is where it is.",
+  "how": "Python builds a compressed positional index and ranks with BM25F, all without a search library. A TypeScript port reads the same index file in the browser, and a test checks that both give the same ranking on 266 queries.",
+  "problem": "Finding pages that contain a word is easy. Putting the right one first, and being able to say why, is the hard part.",
+  "stack": ["Python", "FastAPI", "TypeScript", "Vite", "pytest", "Hypothesis"],
+  "nodes": [
+    {"id": "corpus", "label": "Corpus", "tech": "Python 3.14 docs", "col": 0, "row": 0, "does": "723 sections from the tutorial, how-to guides and FAQs that ship with Python, stored as plain text.", "tradeoff": "It is real text with an open licence, but small. It says little about searching millions of documents."},
+    {"id": "indexer", "label": "Indexer", "tech": "Python", "col": 1, "row": 0, "does": "Splits text into words and records every position of every word in the title, page title and body.", "tradeoff": "Keeping positions makes phrase search possible, but takes more space than only counting words."},
+    {"id": "file", "label": "Index file", "tech": "Delta + varint", "col": 2, "row": 0, "does": "Stores the index in a compact binary file with a version and a checksum.", "tradeoff": "Any change means rebuilding the whole file. That is fine for a fixed set of documents."},
+    {"id": "engine", "label": "Query engine", "tech": "BM25F in Python", "col": 3, "row": 0, "does": "Matches words, phrases, prefixes and near spellings, then ranks and explains the results. Used by the API and the command line.", "tradeoff": "Near spellings are found by checking the whole word list. That is simple, but gets slower as the list grows."},
+    {"id": "browser", "label": "Browser port", "tech": "TypeScript", "col": 3, "row": 1, "does": "Runs the same search in the browser, on the same index file.", "tradeoff": "The search logic exists twice, so a test compares the two on 266 queries."}
+  ],
+  "edges": [["corpus", "indexer"], ["indexer", "file"], ["file", "engine"], ["file", "browser"]]
+}

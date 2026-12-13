@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>sift: a small search engine</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>sift</h1>
+        <p>
+          A search engine I wrote from scratch, searching part of the Python documentation.
+          It runs in your browser, on the same index file the Python version builds.
+        </p>
+      </header>
+
+      <form role="search">
+        <label for="query">Search the docs</label>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" maxlength="200" disabled />
+      </form>
+      <div id="examples" aria-label="Example searches" role="group"></div>
+
+      <p id="status" role="status">Loading the index…</p>
+      <p id="corrections" hidden></p>
+      <ol id="results"></ol>
+      <button id="more" type="button" hidden>Show more</button>
+
+      <footer>
+        <p>
+          Text: Python 3.14 tutorial, how-to guides and FAQs, © 2001 Python Software Foundation,
+          split into sections and reduced to plain text.
+          <a href="./PYTHON-LICENSE.txt">Licence</a>. Not affiliated with the PSF.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

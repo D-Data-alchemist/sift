@@ -1,0 +1,43 @@
+## The problem
+
+Finding documents that contain a word is the easy part of search. The hard part is deciding which one goes first, and being able to say why.
+
+I built sift to learn how that works underneath. It has no search library. It searches 723 sections of the Python documentation, and every result can show where its score came from.
+
+<Architecture />
+
+## Why this, not that
+
+<Decision chose="Combining fields before flattening repeats (BM25F)" instead="Scoring title and body separately and adding them" cost="One extra length setting per field, and a formula that is harder to explain.">
+BM25 makes each repeat of a word count for less. If title and body are scored apart, a word in both escapes that rule. BM25F adds the weighted counts first, then flattens once.
+</Decision>
+
+<Decision chose="Storing gaps as variable-length numbers" instead="Fixed four-byte numbers" cost="Postings must be read from the start, so I can't jump into the middle of a list.">
+Word positions only go up, so the gaps between them are small and most fit in one byte. The postings take 0.54 MB here. The same numbers at four bytes each would take 1.98 MB.
+</Decision>
+
+<Decision chose="Correcting only words that aren't in the index" instead="Always searching near spellings" cost="If you type a real word by mistake, like form for from, it won't be corrected.">
+Guessing on every word brings in results nobody asked for. An exact match is tried first, then words that start the same way, then near spellings. Guesses are worth less, and the page says when it made one.
+</Decision>
+
+<Decision chose="Porting the query side to TypeScript" instead="Calling the Python API from the demo" cost="The same logic lives in two languages.">
+The demo needs no server, and it reads the exact file Python wrote. To keep the two honest, a test runs 266 queries through both and compares order, scores and snippets.
+</Decision>
+
+<h2 id="mistakes">Mistakes I made</h2>
+
+<Mistake title="One typo made a search 25 times slower" symptom="A misspelled search took about 800 ms. The same words spelled correctly took 30 ms." cause="Every unknown word was measured letter by letter against thousands of words in the index." fix="Each word now has a small mask of the letters it uses. One typo can change at most two letters in it, so most words are ruled out in one step. The same search fell to about 116 ms, and a property test checks that no real match is lost." />
+
+<Mistake title="I assumed the browser didn't need that fix" symptom="All tests passed, but a misspelled search blocked the page for 100 to 190 ms in a real browser." cause="I left the shortcut out of the TypeScript version and wrote a comment saying it was fast enough. I had never measured it." fix="I ported the shortcut as well, and later runs took 23 to 30 ms. The tests were checking answers, not speed, so only trying it showed the problem." />
+
+## Results
+
+- On 42 test queries, the right section came first for 35, and in the top three for 39. All 42 were in the top ten. I wrote the queries after reading the section titles, so this is a check, not a fair benchmark.
+- The browser version gives the same order, scores and snippets as Python on 266 queries.
+- 41 Python tests pass, including BM25 scores checked against numbers worked out by hand, and tests that use random documents to check that every result really matches.
+
+I haven't tested it on a large collection or with many users at once.
+
+## What I'd do next
+
+Treat "exception" and "exceptions" as the same word, get someone else to write the test queries, and find near spellings without checking the whole word list.
